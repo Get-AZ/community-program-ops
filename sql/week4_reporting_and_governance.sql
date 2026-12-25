@@ -7,7 +7,8 @@ SELECT
   COUNT(ep.participation_id) AS registrations,
   COUNT(ep.participation_id) FILTER (WHERE ep.rsvp_status IS NOT NULL) AS rsvps,
   COUNT(ep.participation_id) FILTER (WHERE ep.attended IS TRUE) AS check_ins,
-  COUNT(DISTINCT de.participation_id) FILTER (WHERE de.status = 'APPROVED') AS approved_followups
+  COUNT(DISTINCT de.participation_id) FILTER (WHERE de.status = 'APPROVED') AS approved_followups,
+  COUNT(ep.participation_id) FILTER (WHERE ep.followup_completed IS TRUE) AS exercise_submissions
 FROM events e
 LEFT JOIN event_participations ep ON ep.event_id = e.event_id
 LEFT JOIN members m ON m.member_id = ep.member_id AND m.deleted_at IS NULL
