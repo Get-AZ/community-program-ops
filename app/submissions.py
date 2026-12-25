@@ -26,7 +26,7 @@ def render_participant_submission_form(db_url: str) -> None:
 
     with psycopg.connect(db_url, row_factory=dict_row) as conn:
         events = conn.execute(
-            "SELECT event_id, title FROM events ORDER BY event_date DESC, title"
+            "SELECT event_id, title FROM events ORDER BY title"
         ).fetchall()
 
     if not events:
