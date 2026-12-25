@@ -1,4 +1,6 @@
-﻿# Community Program Operations & Analytics Platform
+﻿![Community Program Operations & Analytics Platform](docs/assets/community-program-ops-banner.png)
+
+# Community Program Operations & Analytics Platform
 
 PostgreSQL-backed workshop operations platform with idempotent CRM sync, human-in-the-loop Claude follow-up evaluation, SQL funnel governance views, and self-service 7-day exercise submissions.
 
@@ -54,3 +56,4 @@ git status --short
 git log --oneline --decorate -n 3
 git ls-remote --tags origin
 ~~~
+
