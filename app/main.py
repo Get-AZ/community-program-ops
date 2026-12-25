@@ -222,7 +222,7 @@ elif view == "Staff Roster (Organizer)":
     st.dataframe(pd.DataFrame(rsvp_rows), use_container_width=True)
 
 with st.expander("Follow-Up Review & Approval Gate (Week 3)", expanded=True):
-    render_checkin_controls(_resolve_db_url())
+    with st.expander("Live Workshop Check-In & 7-Day Exercise (Week 5)", expanded=True):
+        render_checkin_controls(_resolve_db_url())
     render_followup_review_gate(_resolve_db_url())
-    with st.expander("SQL Reporting & Governance Views (Week 4)", expanded=True):
-        render_reporting_dashboard(_resolve_db_url())
+    render_reporting_dashboard(_resolve_db_url())

@@ -6,8 +6,7 @@ import streamlit as st
 
 
 def render_checkin_controls(db_url: str) -> None:
-    st.subheader("Live Workshop Check-In (Week 5)")
-    st.caption("Mark attendees as checked in so v_workshop_funnel.check_ins updates live.")
+    st.caption("Mark attendees as checked in and log 7-day exercise submissions.")
 
     with psycopg.connect(db_url, row_factory=dict_row) as conn:
         rows = conn.execute(
@@ -19,6 +18,8 @@ def render_checkin_controls(db_url: str) -> None:
               m.email,
               ep.rsvp_status,
               ep.attended,
+              ep.followup_completed,
+              ep.followup_submission_url,
               ep.baseline_claude_freq,
               ep.baseline_confidence
             FROM event_participations ep
@@ -35,20 +36,50 @@ def render_checkin_controls(db_url: str) -> None:
 
     for row in rows:
         pid = str(row["participation_id"])
-        label = f"{row['full_name']} ({row['email']}) ? RSVP: {row['rsvp_status'] or 'none'}"
-        checked = st.checkbox(
-            label,
-            value=bool(row["attended"]),
-            key=f"checkin_{pid}",
-        )
-        if checked != bool(row["attended"]):
-            with psycopg.connect(db_url) as conn:
-                conn.execute(
-                    """
-                    UPDATE event_participations
-                    SET attended = %s, updated_at = NOW()
-                    WHERE participation_id = %s
-                    """,
-                    (checked, row["participation_id"]),
-                )
-            st.rerun()
+        col_check, col_url, col_save = st.columns([2, 3, 1])
+        with col_check:
+            label = f"{row['full_name']} ({row['email']}) ? RSVP: {row['rsvp_status'] or 'none'}"
+            checked = st.checkbox(
+                label,
+                value=bool(row["attended"]),
+                key=f"checkin_{pid}",
+            )
+            if checked != bool(row["attended"]):
+                with psycopg.connect(db_url) as conn:
+                    conn.execute(
+                        """
+                        UPDATE event_participations
+                        SET attended = %s, updated_at = NOW()
+                        WHERE participation_id = %s
+                        """,
+                        (checked, row["participation_id"]),
+                    )
+                st.rerun()
+
+        with col_url:
+            sub_url = st.text_input(
+                "7-day exercise URL",
+                value=row["followup_submission_url"] or "",
+                placeholder="https://github.com/... or gist/doc link",
+                key=f"sub_url_{pid}",
+                label_visibility="collapsed",
+            )
+
+        with col_save:
+            done_flag = bool(row["followup_completed"])
+            btn_label = "Completed ?" if done_flag else "Log Exercise"
+            if st.button(btn_label, key=f"save_sub_{pid}"):
+                cleaned_url = sub_url.strip() or None
+                is_completed = bool(cleaned_url) or not done_flag
+                with psycopg.connect(db_url) as conn:
+                    conn.execute(
+                        """
+                        UPDATE event_participations
+                        SET followup_submission_url = %s,
+                            followup_completed = %s,
+                            updated_at = NOW()
+                        WHERE participation_id = %s
+                        """,
+                        (cleaned_url, is_completed, row["participation_id"]),
+                    )
+                st.rerun()
