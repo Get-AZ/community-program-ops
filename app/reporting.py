@@ -6,7 +6,6 @@ import streamlit as st
 
 
 def render_reporting_dashboard(db_url: str) -> None:
-    st.subheader("SQL Reporting & Governance Views (Week 4)")
     st.caption("Read-only views over PostgreSQL funnel metrics, draft evaluations, CRM sync health, and soft-delete purges.")
 
     with psycopg.connect(db_url, row_factory=dict_row) as conn:
