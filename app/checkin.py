@@ -1,5 +1,6 @@
-from app.submissions import normalize_submission_url
 from __future__ import annotations
+
+from app.submissions import normalize_submission_url
 
 import psycopg
 from psycopg.rows import dict_row
@@ -70,7 +71,11 @@ def render_checkin_controls(db_url: str) -> None:
             done_flag = bool(row["followup_completed"])
             btn_label = "Completed ?" if done_flag else "Log Exercise"
             if st.button(btn_label, key=f"save_sub_{pid}"):
-                cleaned_url = normalize_submission_url(sub_url) if sub_url.strip() else None
+                try:
+                    cleaned_url = normalize_submission_url(sub_url) if sub_url.strip() else None
+                except ValueError as exc:
+                    st.error(str(exc))
+                    st.stop()
                 is_completed = bool(cleaned_url) or not done_flag
                 with psycopg.connect(db_url) as conn:
                     conn.execute(
