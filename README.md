@@ -1,4 +1,4 @@
-﻿![Community Program Operations & Analytics Platform](docs/assets/community-program-ops-banner.png)
+﻿![Community Program Operations & Analytics Platform](https://github.com/Get-AZ/community-program-ops/raw/main/docs/assets/community-program-ops-banner.png)
 
 # Community Program Operations & Analytics Platform
 
