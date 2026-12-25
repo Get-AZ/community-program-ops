@@ -1,5 +1,7 @@
 ﻿from pathlib import Path
 from urllib.parse import urlparse
+from urllib.error import HTTPError, URLError
+from urllib.request import Request, urlopen
 import psycopg
 from psycopg.rows import dict_row
 import streamlit as st
@@ -18,6 +20,20 @@ def normalize_submission_url(raw_url: str) -> str:
     if parsed.scheme != "https" or not parsed.netloc or "." not in parsed.netloc:
         raise ValueError("Enter a valid URL (for example: https://github.com/username/repo).")
     return cleaned
+
+
+
+def verify_url_reachable(url: str, timeout: float = 4.0) -> None:
+    req = Request(url, method="HEAD", headers={"User-Agent": "community-program-ops/1.0"})
+    try:
+        with urlopen(req, timeout=timeout) as resp:
+            if resp.status >= 400:
+                raise ValueError(f"Link returned HTTP {resp.status}. Please check that the URL is public and exists.")
+    except HTTPError as exc:
+        if exc.code == 404:
+            raise ValueError("That page returned 404 (not found). Please verify the repository or doc link.") from exc
+    except URLError as exc:
+        raise ValueError("Could not reach that host. Check the domain and try again.") from exc
 
 
 def render_participant_submission_form(db_url: str) -> None:
@@ -46,6 +62,7 @@ def render_participant_submission_form(db_url: str) -> None:
             return
         try:
             normalized_url = normalize_submission_url(url_input)
+            verify_url_reachable(normalized_url)
         except ValueError as exc:
             st.error(str(exc))
             return
